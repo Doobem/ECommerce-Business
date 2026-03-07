@@ -1,0 +1,225 @@
+table Sales
+	lineageTag: c4bed506-6266-4f98-a632-d0389434deae
+
+	measure 'Total Revenue' = SUMX('Online Retail', 'Online Retail'[Quantity] * 'Online Retail'[UnitPrice])
+		formatString: "€"\ #,0.00;-"€"\ #,0.00;"€"\ #,0.00
+		lineageTag: 5cfe015a-3105-4abd-86c2-7c2814d7648e
+
+	measure AverageOrderValue = DIVIDE([Total Revenue], DISTINCTCOUNT('Online Retail'[InvoiceNo]))
+		formatString: "€"\ #,0.00;-"€"\ #,0.00;"€"\ #,0.00
+		lineageTag: 6a1d4ad6-254e-4f10-b268-c854cb4b9493
+
+	measure COGS = [Total Revenue] *0.6
+		lineageTag: ac13130c-dffc-48a4-83d7-0282244647ff
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total COGS' = SUMX(Sales, Sales[Quantity] * Sales[UnitPrice] * 0.60)
+		lineageTag: c0ccf76c-b507-488c-92f0-5f3ae98e3c81
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Profit' = [Total Revenue] -[Total COGS]
+		formatString: "€"\ #,0.00;-"€"\ #,0.00;"€"\ #,0.00
+		lineageTag: df1dd218-4d0e-4c0c-8ab4-8c3fda673c30
+
+	measure 'Gross Margin %' = DIVIDE([Gross Profit], [Total Revenue]) *100
+		lineageTag: c6f9bd60-0756-4483-bab0-37fbef2d8fc7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Repeat Customers' = CALCULATE(DISTINCTCOUNT(Sales[CustomerID] ), FILTER(VALUES(Sales[CustomerID]), CALCULATE(DISTINCTCOUNT(Sales[InvoiceNo]))>1))
+		formatString: 0
+		lineageTag: adbf2e82-b33a-4ca1-8eac-bd0f12990021
+
+	measure 'Repeat Purchase Rate' = ```
+			DIVIDE( [Repeat Customers], DISTINCTCOUNT( Sales[CustomerID] ), 0 )
+			
+			```
+		lineageTag: 8b9ad60b-f03b-475f-a41e-ccb0b1d8f395
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure CLV = SUMX('Customer', [Total Revenue])
+		formatString: "€"\ #,0.00;-"€"\ #,0.00;"€"\ #,0.00
+		lineageTag: 3fd01285-451f-40dc-a6b4-ba9118de6d1a
+
+	measure Frequency = DISTINCTCOUNT('Online Retail'[InvoiceNo])
+		formatString: 0
+		lineageTag: bec10ff1-fa26-426e-bd5a-75a476c8595f
+
+	measure Monetary = SUM(Sales[Revenue])
+		formatString: "€"\ #,0.00;-"€"\ #,0.00;"€"\ #,0.00
+		lineageTag: 99edfb19-e4d1-4f53-9eeb-102cc14fa103
+
+	measure Recency =
+			
+			DATEDIFF(
+			    Min('Sales'[Date]),   -- last purchase date for the customer
+			    Max('Sales'[Date]),
+			    DAY
+			)
+		formatString: 0
+		lineageTag: 449c9a65-f2b9-4ce9-bb9d-ffb8c16d28e1
+
+	measure 'RFM Segment' = ```
+			
+			[Recency] & "-" & [Frequency] & "-" & [Monetary]
+			
+			```
+		lineageTag: 20a9d98a-243d-47e1-8ffd-9b69747e0ab7
+
+	measure 'Sales Target' = 500000
+		formatString: "€"\ #,0.00;-"€"\ #,0.00;"€"\ #,0.00
+		lineageTag: 32ada2bd-fc20-4763-876c-ca17bc4c9bab
+
+	measure 'Normalized Recency' = ```
+			
+			VAR MinVal = CALCULATE( MINX(ALL(Customer), [Recency]) )
+			VAR MaxVal = CALCULATE( MAXX(ALL(Customer), [Recency]) )
+			RETURN
+			DIVIDE( [Recency] - MinVal, MaxVal - MinVal )
+			
+			```
+		lineageTag: 63ebb906-bf6d-4b6a-b284-e5e9ed9a0488
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Normalized Frequency' = ```
+			
+			VAR MinVal = CALCULATE( MINX(ALL(Customer), [Frequency]) )
+			VAR MaxVal = CALCULATE( MAXX(ALL(Customer), [Frequency]) )
+			RETURN
+			DIVIDE( [Frequency] - MinVal, MaxVal - MinVal )
+			
+			```
+		lineageTag: bda0f17a-91da-403e-a04a-f8eb0d3697f7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Normalized Monetary' = ```
+			
+			VAR MinVal = CALCULATE( MINX(ALL(Customer), [Monetary]) )
+			VAR MaxVal = CALCULATE( MAXX(ALL(Customer), [Monetary]) )
+			RETURN
+			DIVIDE( [Monetary] - MinVal, MaxVal - MinVal )
+			
+			```
+		lineageTag: 875a50a7-894d-4ca9-88ad-1b0aed426448
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Rev = AVERAGE(Sales[Revenue])
+		lineageTag: d240fcbf-a690-4684-b5e1-7e45379b4b2c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Normalized Revenue' = ```
+			
+			VAR MinVal = CALCULATE( MINX(ALL(Customer), [Rev]) )
+			VAR MaxVal = CALCULATE( MAXX(ALL(Customer), [Rev]) )
+			RETURN
+			DIVIDE( [ReV] - MinVal, MaxVal - MinVal )
+			
+			```
+		lineageTag: 03217ca7-0046-403a-b6c5-cbf473af824a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CustomerID
+		lineageTag: 8f890880-dcc4-4d61-aa0d-2e39adf3a0b0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [customerID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvoiceNo
+		lineageTag: a6747bd3-4579-43fd-9bf4-774cef5ed844
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [InvoiceNo]
+
+		annotation SummarizationSetBy = Automatic
+
+	column StockCode
+		lineageTag: ddd2867f-f4dc-4273-857f-3e07eeb96dd7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [StockCode]
+
+		annotation SummarizationSetBy = User
+
+	column Quantity
+		formatString: 0
+		lineageTag: 51e9e2c7-92bc-4472-80c4-9e78acc6324a
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Quantity]
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitPrice
+		formatString: "€"\ #,0.00;-"€"\ #,0.00;"€"\ #,0.00
+		lineageTag: 0b7ceedc-e6f1-41db-abcd-c15541197063
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [UnitPrice]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		formatString: Long Date
+		lineageTag: 6876b8c2-6048-4a2c-aa37-ae73b3700977
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: 4e3cc560-7328-4135-a30c-5a6cef5dd17e
+			defaultHierarchy: LocalDateTable_8af118bd-b560-47e9-895b-6a39a6361e82.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Product
+		lineageTag: 164228c1-1314-4cd7-abee-bcfbc5c3afc5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Product]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Revenue = ```
+			Sales[Quantity] * Sales[UnitPrice] 
+			```
+		formatString: "€"\ #,0.00;-"€"\ #,0.00;"€"\ #,0.00
+		lineageTag: bff06417-74f5-42aa-a589-24780650ab9e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	column RFM-Segment = ```
+			
+			[Recency] & "-" & [Frequency] & "-" & [Monetary]
+			
+			```
+		lineageTag: 221d5ba0-3665-4be5-8b21-a6e5884b82f3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sales = calculated
+		mode: import
+		source = ```
+				SELECTCOLUMNS(
+				   'Online Retail',
+				    
+				    "InvoiceNo", 'Online Retail'[InvoiceNo],  "Product", 'Online Retail'[Product],
+				    "StockCode", 'Online Retail'[StockCode], "CustomerID", 'Online Retail'[CustomerID], "Quantity", 'Online Retail'[Quantity], "UnitPrice", 'Online Retail'[UnitPrice], "Date", 'Online Retail'[InvoiceDate])
+				```
+
+	annotation PBI_Id = 5137d6b1615a4e9c93f39b1f64a5a23d
+

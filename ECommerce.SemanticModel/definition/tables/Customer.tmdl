@@ -1,0 +1,34 @@
+table Customer
+	lineageTag: a2b9dc46-4cd5-4c7e-aba3-bb425a4b2095
+
+	column Customer1D
+		dataType: int64
+		formatString: 0
+		lineageTag: e614b047-ef3e-429f-8ae7-09b046fb67b6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Customer1D]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		lineageTag: 4c8c3444-f03a-49ad-97d2-4ccbaae89478
+		dataCategory: Country
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Country]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customer = calculated
+		mode: import
+		source = ```
+				SELECTCOLUMNS(
+				   'Online Retail',
+				    
+				    "Customer1D", 'Online Retail'[CustomerID],
+				    "Country", 'Online Retail'[Country] )
+				```
+
+	annotation PBI_Id = 14622f57ae984b03afc28f75d0f8cee2
+

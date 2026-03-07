@@ -1,0 +1,36 @@
+table 'Country Lookup'
+	lineageTag: 837da25f-f999-4960-afcf-e976cde0c039
+
+	column Country
+		dataType: string
+		lineageTag: 776495ae-82f6-4f58-9fc8-1927b5f687b5
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Continent
+		dataType: string
+		lineageTag: 28a3769a-72c6-4d94-b96b-cb1bbcdcd553
+		dataCategory: Continent
+		summarizeBy: none
+		sourceColumn: Continent
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Country Lookup' = m
+		mode: import
+		source =
+				let
+				    Source = #"Online Retail",
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Country"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+				    #"Added Conditional Column" = Table.AddColumn(#"Removed Duplicates", "Continent", each if [Country] = "United Kingdom" then "Europe" else if [Country] = "France" then "Europe" else if [Country] = "Australia" then "Australia" else if [Country] = "Netherlands" then "Europe" else if [Country] = "Germany" then "Europe" else if [Country] = "Norway" then "Europe" else if [Country] = "EIRE" then "Europe" else if [Country] = "Switzerland" then "Europe" else if [Country] = "Spain" then "Europe" else if [Country] = "Poland" then "Europe" else if [Country] = "Italy" then "Europe" else if [Country] = "Belgium" then "Europe" else if [Country] = "Lithuania" then "Europe" else if [Country] = "Japan" then "Asia" else if [Country] = "Iceland" then "Europe" else if [Country] = "Channel Isands" then "Europe" else if [Country] = "Denmark" then "Europe" else if [Country] = "Cyprus" then "Europe" else if [Country] = "Finland" then "Europe" else if [Country] = "Austria" then "Europe" else if [Country] = "Sweden" then "Europe" else if [Country] = "Greece" then "Europe" else if [Country] = "Singapore" then "Asia" else if [Country] = "Lebanon" then "Asia" else if [Country] = "United Arab Emirates" then "Asia" else if [Country] = "Israel" then "Asia" else if [Country] = "Saudi Arabia" then "Asia" else if [Country] = "Czech Republic" then "Europe" else if [Country] = "Canada" then "North America" else if [Country] = "Unspecified" then "Unspecified" else if [Country] = "Brazil" then "South America" else if [Country] = "United State of America " then "North America" else if [Country] = "USA" then "North America" else if [Country] = "Eurpoean Community" then "Europe" else if [Country] = "Bahrain" then "Asia" else if [Country] = "Malta" then "Europe" else if [Country] = "RSA" then "Africa" else null),
+				    #"Replaced Value" = Table.ReplaceValue(#"Added Conditional Column",null,"Europe",Replacer.ReplaceValue,{"Continent"})
+				in
+				    #"Replaced Value"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

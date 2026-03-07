@@ -1,0 +1,203 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.6.0/schema.json",
+  "name": "08bfd4060de5ec87d53c",
+  "position": {
+    "x": 663.2768235969836,
+    "y": 40.98049024512256,
+    "z": 1000,
+    "height": 634.43870083189745,
+    "width": 581.3158431067385,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Online Retail"
+                    }
+                  },
+                  "Property": "Churn EC"
+                }
+              },
+              "queryRef": "Online Retail.Churn EC",
+              "nativeQueryRef": "Churn EC"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Monetary"
+                }
+              },
+              "queryRef": "Sales.Monetary",
+              "nativeQueryRef": "Monetary"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Frequency"
+                }
+              },
+              "queryRef": "Sales.Frequency",
+              "nativeQueryRef": "Frequency"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Recency"
+                }
+              },
+              "queryRef": "Sales.Recency",
+              "nativeQueryRef": "Recency"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "CustomerID"
+                }
+              },
+              "queryRef": "Sales.CustomerID",
+              "nativeQueryRef": "CustomerID"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Online Retail"
+                  }
+                },
+                "Property": "Churn EC"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'import pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import RandomForestClassifier\n\n# Power BI dataset\ndf = dataset.copy().dropna()\n\n# Features and label\nX = df[[''Recency'', ''Frequency'', ''Monetary'']]\ny = df[''Churn EC'']\n\n# Split\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.3, random_state=42\n)\n\n# Model\nmodel = RandomForestClassifier()\nmodel.fit(X_train, y_train)\n\n# Predictions\ndf[''PredictedChurn''] = model.predict(X)\ndf[''ChurnProbability''] = model.predict_proba(X)[:,1]\n\n# Show output in visual\ndf[[''CustomerID'', ''PredictedChurn'', ''ChurnProbability'']]\n\n #Prepare table (limit to first 15 rows so it fits visually)\ntable_df = df[[''CustomerID'', ''PredictedChurn'', ''ChurnProbability'']].head(20)\n\n# Plot table\nplt.figure(figsize=(20, 6))\n#plt.title(\"Churn Prediction Results (Top 20 Customers)\", )\nplt.axis(''off'')\n\ntbl = plt.table(\n    cellText=table_df.values,\n    colLabels=table_df.columns,\n    loc=''center''\n)\n\ntbl.auto_set_font_size(False)\ntbl.set_fontsize(20)\ntbl.scale(1, 1.3)\nplt.show()\n'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Churn Prediction Results (Top 20 Customers)'"
+                }
+              }
+            },
+            "heading": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Normal'"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'''Comic Sans MS'''"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

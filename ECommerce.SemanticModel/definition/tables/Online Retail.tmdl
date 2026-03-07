@@ -1,0 +1,207 @@
+table 'Online Retail'
+	lineageTag: d1f7bbfd-f263-4fc4-850e-1c7475bb243d
+
+	measure MaxDate = MAX(Sales[Date])
+		formatString: General Date
+		lineageTag: 584715e2-42bb-4cdb-855b-7e0b5ef6f737
+
+	column InvoiceNo
+		dataType: int64
+		formatString: 0
+		lineageTag: 58b7079e-bc53-4d2b-bc5e-a2386a117bb4
+		summarizeBy: none
+		sourceColumn: InvoiceNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column StockCode
+		dataType: string
+		lineageTag: d0da4a5b-9e48-4793-b9c1-bad796a9c6f8
+		dataCategory: Barcode
+		summarizeBy: none
+		sourceColumn: StockCode
+
+		annotation SummarizationSetBy = User
+
+	column Description
+		dataType: string
+		lineageTag: f1c62991-e15b-4eb2-acf5-b18ab370ea27
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 1140d5f3-7ad9-48af-8ff8-1dc9b02ea601
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvoiceDate
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 003c1f8d-70e7-4b3b-8faf-5cc6ad573035
+		summarizeBy: none
+		sourceColumn: InvoiceDate
+
+		variation Variation
+			isDefault
+			relationship: f24b192b-bfbd-4fc9-84b5-4c687461e660
+			defaultHierarchy: LocalDateTable_f01c9c81-adfb-4680-843a-3d379583f500.'Date Hierarchy'
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column UnitPrice
+		dataType: double
+		formatString: "€"\ #,0.00;-"€"\ #,0.00;"€"\ #,0.00
+		lineageTag: 2b0b02dc-6fd8-464a-8af2-357d045e36ff
+		summarizeBy: sum
+		sourceColumn: UnitPrice
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerID
+		dataType: int64
+		formatString: 0
+		lineageTag: 780d5396-9c76-4d71-ab19-ec01599e519c
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 1890558a-879f-4e57-a8bc-9804ef95797b
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: 44cdb314-05f6-4e17-898e-99718ccfb655
+		summarizeBy: sum
+		sourceColumn: Day
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product
+		dataType: string
+		lineageTag: 1019da18-40e0-425f-8b33-94c0528057d1
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: 0d96092b-cfc9-4f59-b0ab-6f97a13b5000
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 3639de16-ccfd-48d0-a8b1-ea05063b2956
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity_Zscore
+		dataType: string
+		lineageTag: b941aca1-4a8b-4838-897e-70205474b043
+		summarizeBy: none
+		sourceColumn: Quantity_Zscore
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnitPrice_Zscore
+		dataType: string
+		lineageTag: bb3c13b8-66ef-43d8-9f53-adff2520c729
+		summarizeBy: none
+		sourceColumn: UnitPrice_Zscore
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Churn EC' = ```
+			IF([Recency] > 90,1,0)
+			            
+			```
+		formatString: 0
+		lineageTag: 57d99e15-fd9f-4f9f-bfb1-64efb3c8b684
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Recency =
+			
+			VAR LastPurchase =
+			    CALCULATE(
+			        MAX('Online Retail'[InvoiceDate]),
+			        ALLEXCEPT('Online Retail', 'Online Retail'[CustomerID])
+			    )
+			RETURN
+			DATEDIFF([MaxDate], LastPurchase, DAY)
+		formatString: 0
+		lineageTag: 5e0d9cc5-a3e8-4aa6-abb1-3d99f42e8d54
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Online Retail' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\chikk\OneDrive\NCI\Term 1\Data Analytics for Business\Assignment\online+retail\Online Retail.xlsx"), null, true),
+				    #"Online Retail_Sheet" = Source{[Item="Online Retail",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Online Retail_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"InvoiceNo", type any}, {"StockCode", type any}, {"Description", type text}, {"Quantity", Int64.Type}, {"InvoiceDate", type datetime}, {"UnitPrice", type number}, {"CustomerID", Int64.Type}, {"Country", type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "Month", each Date.MonthName([InvoiceDate])),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Day", each Date.Day([InvoiceDate])),
+				    #"Added Conditional Column" = Table.AddColumn(#"Added Custom1", "Custom", each if Text.Contains([Description], "BAG") then "BAG" else if Text.Contains([Description], "PAISLEY") then "BAG" else if Text.Contains([Description], "LEAF") then "BAG" else if Text.Contains([Description], "BAROQUE") then "BAG" else if Text.Contains([Description], "HANGING") then "DECORATION ITEM" else if Text.Contains([Description], "ORNAMENT") then "DECORATION ITEM" else if Text.Contains([Description], "BUNTING") then "DECORATION ITEM" else if Text.Contains([Description], "PAPER CHAIN") then "DECORATION ITEM" else if Text.Contains([Description], "REX") then "DECORATION ITEM" else if Text.Contains([Description], "WICKER") then "DECORATION ITEM" else if Text.Contains([Description], "RIBBONS") then "DECORATION ITEM" else if Text.Contains([Description], "SIGN") then "DECORATION ITEM" else if Text.Contains([Description], "ANIMALS") then "DECORATION ITEM" else if Text.Contains([Description], "SPACEBOY") then "DECORATION ITEM" else if Text.Contains([Description], "LIGHT") then "DECORATION ITEM" else if Text.Contains([Description], "PLASTER") then "DECORATION ITEM" else if Text.Contains([Description], "LIGHTS") then "DECORATION ITEM" else if Text.Contains([Description], "CHRISTMAS") then "DECORATION ITEM" else if Text.Contains([Description], "DECORATION") then "DECORATION ITEM" else if Text.Contains([Description], "DOLLIES") then "DECORATION ITEM" else if Text.Contains([Description], "SPINNING") then "DECORATION ITEM" else if Text.Contains([Description], "UNION") then "DECORATION ITEM" else if Text.Contains([Description], "FELTCRAFT") then "DECORATION ITEM" else if Text.Contains([Description], "CAKESTAND") then "BAKING EQUIPMENT" else if Text.Contains([Description], "PANTRY") then "BAKING EQUIPMENT" else if Text.Contains([Description], "CAKE") then "BAKING EQUIPMENT" else if Text.Contains([Description], "JAM") then "BAKING EQUIPMENT" else if Text.Contains([Description], "BAKING") then "BAKING EQUIPMENT" else if Text.Contains([Description], "RECIPE") then "BAKING EQUIPMENT" else if Text.Contains([Description], "POPCORN") then "BAKING EQUIPMENT" else if Text.Contains([Description], "SNACK") then "BAKING EQUIPMENT" else if Text.Contains([Description], "COOKIE") then "BAKING EQUIPMENT" else if Text.Contains([Description], "BREAD") then "BAKING EQUIPMENT" else if Text.Contains([Description], "LOAF") then "BAKING EQUIPMENT" else if Text.Contains([Description], "PARASOLS") then "BAKING EQUIPMENT" else if Text.Contains([Description], "CHALKBOARD") then "GIFT ITEM" else if Text.Contains([Description], "SNAP") then "GIFT ITEM" else if Text.Contains([Description], "POSTAGE") then "GIFT ITEM" else if Text.Contains([Description], "HARMONICA") then "GIFT ITEM" else if Text.Contains([Description], "BOX") then "GIFT ITEM" else if Text.Contains([Description], "GAME") then "GIFT ITEM" else if Text.Contains([Description], "FRIENDS") then "GIFT ITEM" else if Text.Contains([Description], "CASES") then "GIFT ITEM" else if Text.Contains([Description], "COLOURING") then "GIFT ITEM" else if Text.Contains([Description], "WALLET") then "GIFT ITEM" else if Text.Contains([Description], "CARD") then "GIFT ITEM" else if Text.Contains([Description], "PICTURE") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "CLOCK") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "NIGHT") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "TEACUP") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "TEA") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "FRAME") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "BOWL") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "KNEELING") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "PAPER") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "WATER") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "WORD") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "DOORMAT") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "PEGS") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "CLOTHES") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "KITCHEN ") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "ANT") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "COAT") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "HAND") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "CANDLES") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "KNITTING") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "TEAPOT") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "DRAWER") then "HOUSEHOLD ITEM" else if [Description] = "POT" then "HOUSEHOLD ITEM" else if [Description] = "CRACKER" then "HOUSEHOLD ITEM" else if Text.Contains([Description], "PARASOL") then "HOUSEHOLD ITEM" else if [Description] = "LADDER" then "HOUSEHOLD ITEM" else if [Description] = "TISSUE" then "HOUSEHOLD ITEM" else if [Description] = "LIST" then "HOUSEHOLD ITEM" else if [Description] = "APRON" then "HOUSEHOLD ITEM" else if [Description] = "SEWING" then "HOUSEHOLD ITEM" else if [Description] = "CLOCK" then "HOUSEHOLD ITEM" else if [Description] = "JUG" then "HOUSEHOLD ITEM" else if [Description] = "MANUAL" then "HOUSEHOLD ITEM" else if [Description] = "WHITE HEART" then "GIFT ITEM" else if [Description] = "BEDROOM" then "HOUSEHOLD ITEM" else if Text.Contains([Description], "PURSE") then "BAG" else if Text.Contains([Description], "LUGGAGE") then "BAG" else if Text.Contains([Description], "DOLLY") then "GIFT ITEM" else if Text.Contains([Description], "STATIONERY") then "GIFT ITEM" else if Text.Contains([Description], "PEN") then "GIFT ITEM" else if Text.Contains([Description], "PENCIL") then "GIFT ITEM" else if Text.Contains([Description], "NOOTEBOOK") then "GIFT ITEM" else if Text.Contains([Description], "IVORY") then "GIFT ITEM" else if Text.Contains([Description], "EGG") then "BAKING EQUIPMENT" else if Text.Contains([Description], " WOOLLY HOTTIE") then "GIFT ITEM" else if Text.Contains([Description], "COASTER") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "OVEN") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "BATHROOM") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "SAUCER") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "BEDROOM") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "MUG") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "SWALLOWS") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "HOME") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "MUSHROOM") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "TRAY") then "HOUSEHOLD ITEM" else if Text.Contains([Description], " BASKET") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "KITCHEN") then "HOUSEHOLD ITEM" else null),
+				    #"Removed Blank Rows" = Table.SelectRows(#"Added Conditional Column", each not List.IsEmpty(List.RemoveMatchingItems(Record.FieldValues(_), {"", null}))),
+				    #"Added Conditional Column1" = Table.AddColumn(#"Removed Blank Rows", "Custom.1", each if Text.Contains([Description], "PURSE") then "BAG" else if Text.Contains([Description], "LUGGAGE") then "BAG" else if Text.Contains([Description], "DOLLY") then "GIFT ITEM" else if Text.Contains([Description], "STATIONERY") then "GIFT ITEM" else if Text.Contains([Description], "PEN") then "GIFT ITEM" else if Text.Contains([Description], "PENCIL") then "GIFT ITEM" else if Text.Contains([Description], "NOOTEBOOK") then "GIFT ITEM" else if Text.Contains([Description], "IVORY") then "GIFT ITEM" else if Text.Contains([Description], "EGG") then "BAKING EQUIPMENT" else if Text.Contains([Description], " WOOLLY HOTTIE") then "GIFT ITEM" else if Text.Contains([Description], "COASTER") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "OVEN") then "HOUSEHOLD ITEMS" else if Text.Contains([Description], "BATHROOM") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "SAUCER") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "BEDROOM") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "MUG") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "SWALLOWS") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "HOME") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "MUSHROOM") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "TRAY") then "HOUSEHOLD ITEM" else if Text.Contains([Description], " BASKET") then "HOUSEHOLD ITEM" else if Text.Contains([Description], "KITCHEN") then "HOUSEHOLD ITEM" else null),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Conditional Column1",{"Custom.1"}),
+				    #"Added Custom2" = Table.AddColumn(#"Removed Columns", "Year", each Date.Year([InvoiceDate])),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom2",{{"Month", type text}, {"Day", Int64.Type}, {"Year", Int64.Type}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"Custom", "Product"}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each [InvoiceNo] <> null and [InvoiceNo] <> ""),
+				    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each [InvoiceNo] <> null and [InvoiceNo] <> ""),
+				    #"Filtered Rows2" = Table.SelectRows(#"Filtered Rows1", each [StockCode] <> null and [StockCode] <> ""),
+				    #"Filtered Rows3" = Table.SelectRows(#"Filtered Rows2", each [Description] <> null and [Description] <> ""),
+				    #"Filtered Rows4" = Table.SelectRows(#"Filtered Rows3", each [Quantity] <> null and [Quantity] <> ""),
+				    #"Filtered Rows5" = Table.SelectRows(#"Filtered Rows4", each [UnitPrice] <> null and [UnitPrice] <> ""),
+				    #"Filtered Rows6" = Table.SelectRows(#"Filtered Rows5", each [CustomerID] <> null and [CustomerID] <> ""),
+				    #"Filtered Rows7" = Table.SelectRows(#"Filtered Rows6", each [Country] <> null and [Country] <> ""),
+				    #"Filtered Rows8" = Table.SelectRows(#"Filtered Rows7", each [Month] <> null and [Month] <> ""),
+				    #"Filtered Rows9" = Table.SelectRows(#"Filtered Rows8", each [Day] <> null and [Day] <> ""),
+				    #"Filtered Rows10" = Table.SelectRows(#"Filtered Rows9", each [Product] <> null and [Product] <> ""),
+				    #"Added Custom3" = Table.AddColumn(#"Filtered Rows10", "Cancelled invoice", each if Text.StartsWith([InvoiceNo], "C") then [InvoiceNo] else null),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom3",{{"Cancelled invoice", type text}}),
+				    #"Filtered Rows11" = Table.SelectRows(#"Changed Type2", each [Quantity] >= 1 and [Quantity] <= 1000),
+				    #"Filtered Rows12" = Table.SelectRows(#"Filtered Rows11", each [UnitPrice] > 0 and [UnitPrice] < 2000),
+				    #"Added Custom4" = Table.AddColumn(#"Filtered Rows12", "Custom", each if Text.StartsWith([InvoiceNo], "C") then [InvoiceNo] else null),
+				    #"Filtered Rows13" = Table.SelectRows(#"Added Custom4", each true),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows13",{"Cancelled invoice", "Custom"}),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Removed Columns1",{{"StockCode", type text}, {"InvoiceNo", Int64.Type}}),
+				    #"Added Custom5" = Table.AddColumn(#"Changed Type3", "Quantity_Zscore", each ([Quantity] - 12.134318410138842)/30.971809942748035),
+				    #"Added Custom6" = Table.AddColumn(#"Added Custom5", "UnitPrice_Zscore", each ([UnitPrice] * 3.0037079802162) / 8.2454633126681571)
+				in
+				    #"Added Custom6"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

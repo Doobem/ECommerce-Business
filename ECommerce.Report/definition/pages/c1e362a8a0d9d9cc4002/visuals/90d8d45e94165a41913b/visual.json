@@ -1,0 +1,187 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.6.0/schema.json",
+  "name": "90d8d45e94165a41913b",
+  "position": {
+    "x": 252.56980872919621,
+    "y": 55.0626123295878,
+    "z": 1000,
+    "height": 248.97876879465787,
+    "width": 494.36649765477739,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Frequency"
+                }
+              },
+              "queryRef": "Sales.Frequency",
+              "nativeQueryRef": "Frequency"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Monetary"
+                }
+              },
+              "queryRef": "Sales.Monetary",
+              "nativeQueryRef": "Monetary"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Recency"
+                }
+              },
+              "queryRef": "Sales.Recency",
+              "nativeQueryRef": "Recency"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Customer"
+                    }
+                  },
+                  "Property": "Customer1D"
+                }
+              },
+              "queryRef": "Customer.Customer1D",
+              "nativeQueryRef": "Customer1D"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Sales"
+                  }
+                },
+                "Property": "Frequency"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'\n\n\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.cluster import KMeans\nimport matplotlib.pyplot as plt\n\n# Load data from Power BI\ndf = dataset.copy()\n\n# Select segmentation features\nrfm = df[[''Recency'', ''Frequency'', ''Monetary'']].copy()\n\n# Standardize the data\nscaler = StandardScaler()\nrfm_scaled = scaler.fit_transform(rfm)\n\n# Build K-Means model\nkmeans = KMeans(n_clusters=4, random_state=42)\ndf[''CustomerSegment''] = kmeans.fit_predict(rfm_scaled)\n\n# Create cluster profile table\ncluster_profiles = df.groupby(''CustomerSegment'')[[''Recency'',''Frequency'',''Monetary'']].mean()\ncluster_profiles = cluster_profiles.round(2)\n\n# Plot table\nfig, ax = plt.subplots(figsize=(10,6))\nax.axis(''tight'')\nax.axis(''off'')\ntable = ax.table(cellText=cluster_profiles.values,\n                 colLabels=cluster_profiles.columns,\n                 rowLabels=cluster_profiles.index,\n                 loc=''center'')\ntable.auto_set_font_size(False)\ntable.set_fontsize(10)\ntable.scale(1.2, 1.2)\n\nplt.show()\n\n'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Average RFM values by segment'"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'''Comic Sans MS'''"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "syncGroup": {
+      "groupName": "Product",
+      "fieldChanges": true,
+      "filterChanges": true
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

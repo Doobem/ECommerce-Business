@@ -1,0 +1,175 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.6.0/schema.json",
+  "name": "06f5cce6724941447e50",
+  "position": {
+    "x": 798.407878779023,
+    "y": 378.25620643803791,
+    "z": 0,
+    "height": 321.99658079693734,
+    "width": 457.2590849978813,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "pythonVisual",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Frequency"
+                }
+              },
+              "queryRef": "Sales.Frequency",
+              "nativeQueryRef": "Frequency"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Monetary"
+                }
+              },
+              "queryRef": "Sales.Monetary",
+              "nativeQueryRef": "Monetary"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sales"
+                    }
+                  },
+                  "Property": "Recency"
+                }
+              },
+              "queryRef": "Sales.Recency",
+              "nativeQueryRef": "Recency"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Customer"
+                    }
+                  },
+                  "Property": "Customer1D"
+                }
+              },
+              "queryRef": "Customer.Customer1D",
+              "nativeQueryRef": "Customer1D"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Sales"
+                  }
+                },
+                "Property": "Frequency"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "script": [
+        {
+          "properties": {
+            "source": {
+              "expr": {
+                "Literal": {
+                  "Value": "'# The following code to create a dataframe and remove duplicated rows is always executed and acts as a preamble for your script: \n\n# dataset = pandas.DataFrame(Frequency, Monetary, Recency)\n# dataset = dataset.drop_duplicates()\n\n# Paste or type your script code here:\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.cluster import KMeans\nimport matplotlib.pyplot as plt\n\n# Load data from Power BI\ndf = dataset.copy()\n\n# Select segmentation features\nrfm = df[[''Recency'', ''Frequency'', ''Monetary'']].copy()\n\n# Standardize the data\nscaler = StandardScaler()\nrfm_scaled = scaler.fit_transform(rfm)\n\n# Build K-Means model\nkmeans = KMeans(n_clusters=4, random_state=42)\ndf[''CustomerSegment''] = kmeans.fit_predict(rfm_scaled)\n\n# Plot Segments\nplt.figure(figsize=(8,6))\nplt.scatter(df[''Recency''], df[''Monetary''], c=df[''CustomerSegment''])\ncluster_profiles = df.groupby(''CustomerSegment'')[[''Recency'',''Frequency'',''Monetary'']].mean()\n#plt.table(cluster_profiles)\n\n#plt.title(\"Customer Segmentation Using K-Means\")\nplt.xlabel(\"Recency\")\nplt.ylabel(\"Monetary\")\nplt.tight_layout()\nplt.show()\n'"
+                }
+              }
+            },
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Python'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Customer Segmentation Using K-Means'"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'''Comic Sans MS'''"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

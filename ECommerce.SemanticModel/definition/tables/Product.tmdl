@@ -1,0 +1,31 @@
+table Product
+	lineageTag: 329d93af-5195-4e0a-be96-555678a80715
+
+	column StockCode
+		lineageTag: b40e32a7-42f6-4a6e-8fd9-f2a5c411e164
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [StockCode]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product
+		lineageTag: cf2fd705-699f-48b9-80f5-abfec9c6a479
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Product]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Product = calculated
+		mode: import
+		source = ```
+				SELECTCOLUMNS(
+				   'Online Retail',
+				    
+				    "Product", 'Online Retail'[Product],
+				    "StockCode", 'Online Retail'[StockCode])
+				```
+
+	annotation PBI_Id = 8940e3f15fea4c97a96ba777770f6552
+

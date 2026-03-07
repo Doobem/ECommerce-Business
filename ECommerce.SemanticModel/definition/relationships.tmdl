@@ -1,0 +1,37 @@
+relationship f24b192b-bfbd-4fc9-84b5-4c687461e660
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Online Retail'.InvoiceDate
+	toColumn: LocalDateTable_f01c9c81-adfb-4680-843a-3d379583f500.Date
+
+relationship 859cacb3-0f14-3d5c-de54-ad4dc8a759ba
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: 'Online Retail'.Product
+	toColumn: Product.Product
+
+relationship faa882e2-d961-0f63-0f6a-9ee5c7274343
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: 'Online Retail'.CustomerID
+	toColumn: Customer.Customer1D
+
+relationship 76765724-d8db-e76c-9ce4-a02004ee8dea
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: 'Online Retail'.InvoiceNo
+	toColumn: Sales.InvoiceNo
+
+relationship 4e3cc560-7328-4135-a30c-5a6cef5dd17e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Sales.Date
+	toColumn: LocalDateTable_8af118bd-b560-47e9-895b-6a39a6361e82.Date
+
+relationship AutoDetected_779919fa-3bae-43e0-bd3d-4a1f8777d584
+	fromColumn: 'Online Retail'.Country
+	toColumn: 'Country Lookup'.Country
+
+relationship 07c792cf-490c-c609-4f6b-e28a02aabc12
+	crossFilteringBehavior: bothDirections
+	fromColumn: Customer.Country
+	toColumn: 'Country Lookup'.Country
+

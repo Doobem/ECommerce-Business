@@ -1,0 +1,25 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Online Retail","Country Lookup"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Online Retail'
+ref table DateTableTemplate_a11b85b1-07e2-4c71-9eaa-a312d62ad1c9
+ref table LocalDateTable_f01c9c81-adfb-4680-843a-3d379583f500
+ref table Sales
+ref table Customer
+ref table Product
+ref table LocalDateTable_8af118bd-b560-47e9-895b-6a39a6361e82
+ref table 'Country Lookup'
+
+ref cultureInfo en-GB
+
